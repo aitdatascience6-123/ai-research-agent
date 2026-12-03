@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My AI Agent</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f3f6;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        #chat {
+            height: 350px;
+            overflow-y: auto;
+            text-align: left;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 75%;
+            padding: 12px;
+        }
+
+        button {
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>My AI Research Agent</h2>
+
+        <div id="chat">
+            <p><b>AI:</b> Hello! Ask me anything.</p>
+        </div>
+
+        <input id="message" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            let input = document.getElementById("message");
+            let message = input.value.trim();
+
+            if (!message) return;
+
+            let chat = document.getElementById("chat");
+
+            chat.innerHTML += `<p><b>You:</b> ${message}</p>`;
+            input.value = "";
+
+            chat.innerHTML += "<p>AI is thinking...</p>";
+
+            try {
+                let response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                let data = await response.json();
+
+                chat.lastElementChild.remove();
+                chat.innerHTML += `<p><b>AI:</b> ${data.answer}</p>`;
+            } catch (error) {
+                chat.lastElementChild.remove();
+                chat.innerHTML += "<p>Something went wrong!</p>";
+            }
+
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
