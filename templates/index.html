@@ -1,94 +1,872 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My AI Agent</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f1f3f6;
-            text-align: center;
-            padding: 30px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova AI</title>
 
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-        }
+<style>
+:root {
+    --bg: #f4f7fc;
+    --sidebar: #101d36;
+    --sidebar-hover: #1b2d4d;
+    --text: #17243b;
+    --muted: #75839a;
+    --border: #e1e8f2;
+    --card: #ffffff;
+    --input: #ffffff;
+    --user: #e5efff;
+    --accent: #2678ed;
+    --accent-hover: #155fca;
+}
 
-        #chat {
-            height: 350px;
-            overflow-y: auto;
-            text-align: left;
-            border: 1px solid #ddd;
-            padding: 12px;
-            margin-bottom: 15px;
-        }
+body.dark {
+    --bg: #0b1425;
+    --sidebar: #081225;
+    --sidebar-hover: #172a47;
+    --text: #eaf1ff;
+    --muted: #9aabc4;
+    --border: #243650;
+    --card: #111f35;
+    --input: #14243b;
+    --user: #19385f;
+    --accent: #428df5;
+    --accent-hover: #2678ed;
+}
 
-        input {
-            width: 75%;
-            padding: 12px;
-        }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
 
-        button {
-            padding: 12px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-    </style>
+body {
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 270px;
+    min-width: 270px;
+    background: var(--sidebar);
+    color: #ffffff;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 10px 28px;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: .4px;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #287cf0, #36b8e8);
+    border-radius: 12px;
+    font-size: 21px;
+}
+
+.new-chat {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #344b6d;
+    border-radius: 10px;
+    background: #1a2b47;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    margin-bottom: 27px;
+}
+
+.new-chat:hover {
+    background: var(--sidebar-hover);
+}
+
+.section-title {
+    color: #94a9c8;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 0 10px 12px;
+    letter-spacing: 1px;
+}
+
+.history {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 11px;
+    border-radius: 8px;
+    color: #dce8fb;
+    font-size: 13px;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.history-item:hover {
+    background: var(--sidebar-hover);
+}
+
+.history-item.active {
+    background: #243b5e;
+}
+
+.sidebar-bottom {
+    border-top: 1px solid #30425e;
+    padding-top: 12px;
+}
+
+.theme-btn {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    border-radius: 9px;
+    background: transparent;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.theme-btn:hover {
+    background: var(--sidebar-hover);
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar-title {
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.status {
+    color: #16a36a;
+    font-size: 12px;
+}
+
+/* CHAT AREA */
+
+.chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.welcome {
+    margin: auto;
+    max-width: 650px;
+    width: 100%;
+    text-align: center;
+    padding: 20px;
+}
+
+.welcome-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 23px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #2678ed, #35b9e8);
+    color: white;
+    font-size: 34px;
+    box-shadow: 0 9px 25px rgba(38,120,237,.2);
+}
+
+.welcome h1 {
+    font-size: clamp(25px, 4vw, 36px);
+    margin-bottom: 13px;
+    letter-spacing: -.8px;
+}
+
+.gradient {
+    color: #287bea;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.suggestion {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--card);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.suggestion:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.suggestion strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.suggestion span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MESSAGES */
+
+.message-row {
+    max-width: 790px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: white;
+    background: linear-gradient(135deg, #2678ed, #35b9e8);
+    font-weight: bold;
+}
+
+.user-avatar {
+    background: #526783;
+}
+
+.message-content {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.75;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    padding-top: 2px;
+}
+
+.message-name {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+/* INPUT */
+
+.composer-area {
+    padding: 15px 20px 22px;
+    background: var(--bg);
+}
+
+.composer {
+    max-width: 790px;
+    margin: auto;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--input);
+    box-shadow: 0 5px 20px rgba(20,50,90,.06);
+}
+
+.composer textarea {
+    width: 100%;
+    min-height: 42px;
+    max-height: 150px;
+    resize: none;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 8px 5px;
+}
+
+.composer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.composer-hint {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.send-btn {
+    width: 39px;
+    height: 39px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    background: var(--accent);
+    cursor: pointer;
+    font-size: 21px;
+}
+
+.send-btn:hover {
+    background: var(--accent-hover);
+}
+
+.send-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 11px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 75px;
+        min-width: 75px;
+        padding: 12px 8px;
+    }
+
+    .brand {
+        justify-content: center;
+        padding: 8px 0 22px;
+    }
+
+    .brand-name,
+    .new-chat-text,
+    .section-title,
+    .history-item,
+    .theme-text {
+        display: none;
+    }
+
+    .new-chat {
+        text-align: center;
+        padding: 13px 4px;
+    }
+
+    .theme-btn {
+        text-align: center;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 0 14px;
+    }
+
+    .chat-area {
+        padding: 18px 12px;
+    }
+
+    .composer-area {
+        padding: 10px;
+    }
+}
+</style>
 </head>
 
 <body>
-    <div class="container">
-        <h2>My AI Research Agent</h2>
 
-        <div id="chat">
-            <p><b>AI:</b> Hello! Ask me anything.</p>
-        </div>
+<aside class="sidebar">
 
-        <input id="message" placeholder="Type your message...">
-        <button onclick="sendMessage()">Send</button>
+    <div class="brand">
+        <div class="brand-icon">✦</div>
+        <span class="brand-name">Nova AI</span>
     </div>
 
-    <script>
-        async function sendMessage() {
-            let input = document.getElementById("message");
-            let message = input.value.trim();
+    <button class="new-chat" onclick="newChat()">
+        ＋ <span class="new-chat-text">New Chat</span>
+    </button>
 
-            if (!message) return;
+    <div class="section-title">YOUR CONVERSATIONS</div>
 
-            let chat = document.getElementById("chat");
+    <div class="history" id="history"></div>
 
-            chat.innerHTML += `<p><b>You:</b> ${message}</p>`;
-            input.value = "";
+    <div class="sidebar-bottom">
+        <button class="theme-btn" onclick="toggleTheme()">
+            ◐ <span class="theme-text">Switch Theme</span>
+        </button>
+    </div>
 
-            chat.innerHTML += "<p>AI is thinking...</p>";
+</aside>
 
-            try {
-                let response = await fetch("/chat", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ message: message })
-                });
 
-                let data = await response.json();
+<main class="main">
 
-                chat.lastElementChild.remove();
-                chat.innerHTML += `<p><b>AI:</b> ${data.answer}</p>`;
-            } catch (error) {
-                chat.lastElementChild.remove();
-                chat.innerHTML += "<p>Something went wrong!</p>";
-            }
+    <header class="topbar">
+        <div class="topbar-title">Nova AI Assistant</div>
+        <div class="status">● Online</div>
+    </header>
 
-            chat.scrollTop = chat.scrollHeight;
+    <div class="chat-area" id="chatArea"></div>
+
+    <div class="composer-area">
+
+        <div class="composer">
+
+            <textarea
+                id="messageInput"
+                placeholder="Message Nova AI..."
+                rows="1"
+                oninput="resizeInput(this)"
+                onkeydown="handleEnter(event)"
+            ></textarea>
+
+            <div class="composer-bottom">
+                <div class="composer-hint">
+                    Separate memory for every conversation
+                </div>
+
+                <button
+                    class="send-btn"
+                    id="sendBtn"
+                    onclick="sendMessage()"
+                >↑</button>
+            </div>
+
+        </div>
+
+        <div class="footer-note">
+            Nova AI may make mistakes. Verify important information.
+        </div>
+
+    </div>
+
+</main>
+
+
+<script>
+
+// Each conversation has its own ID and message history.
+let conversations = [];
+let currentChatId = null;
+let isSending = false;
+
+
+function makeId() {
+    return Date.now().toString(36) +
+        Math.random().toString(36).slice(2);
+}
+
+
+function showWelcome() {
+
+    document.getElementById("chatArea").innerHTML = `
+        <div class="welcome" id="welcome">
+
+            <div class="welcome-icon">✦</div>
+
+            <h1>Welcome to <span class="gradient">Nova AI</span></h1>
+
+            <p>
+                Your intelligent assistant for conversations,
+                learning, research and ideas.
+            </p>
+
+            <div class="suggestions">
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Explain Artificial Intelligence in simple words')">
+                    <strong>✧ Learn Something</strong>
+                    <span>Understand any topic easily</span>
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Deep research about the latest AI trends')">
+                    <strong>⌕ Deep Research</strong>
+                    <span>Research topics using the internet</span>
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Help me write a professional email')">
+                    <strong>✎ Writing Assistant</strong>
+                    <span>Write and improve your content</span>
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Give me some creative project ideas')">
+                    <strong>✧ Creative Ideas</strong>
+                    <span>Discover new possibilities</span>
+                </button>
+
+            </div>
+        </div>
+    `;
+
+}
+
+
+function resizeInput(element) {
+    element.style.height = "auto";
+    element.style.height =
+        Math.min(element.scrollHeight, 150) + "px";
+}
+
+
+function useSuggestion(text) {
+    const input = document.getElementById("messageInput");
+    input.value = text;
+    sendMessage();
+}
+
+
+function getCurrentChat() {
+    return conversations.find(
+        chat => chat.id === currentChatId
+    );
+}
+
+
+function createNewChat() {
+
+    const chat = {
+        id: makeId(),
+        title: "New Chat",
+        messages: []
+    };
+
+    conversations.unshift(chat);
+
+    currentChatId = chat.id;
+
+    saveConversations();
+    showWelcome();
+    showHistory();
+
+}
+
+
+function newChat() {
+
+    createNewChat();
+
+    document.getElementById("messageInput").value = "";
+
+}
+
+
+function addMessage(text, sender) {
+
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    const avatar = document.createElement("div");
+
+    avatar.className = sender === "user"
+        ? "avatar user-avatar"
+        : "avatar";
+
+    avatar.textContent = sender === "user" ? "U" : "✦";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const name = document.createElement("div");
+    name.className = "message-name";
+    name.textContent = sender === "user" ? "You" : "Nova AI";
+
+    const textElement = document.createElement("div");
+    textElement.textContent = text;
+
+    content.appendChild(name);
+    content.appendChild(textElement);
+
+    row.appendChild(avatar);
+    row.appendChild(content);
+
+    document.getElementById("chatArea").appendChild(row);
+
+    scrollToBottom();
+
+    return textElement;
+}
+
+
+function scrollToBottom() {
+    const area = document.getElementById("chatArea");
+    area.scrollTop = area.scrollHeight;
+}
+
+
+function renderChat(chat) {
+
+    currentChatId = chat.id;
+
+    const area = document.getElementById("chatArea");
+    area.innerHTML = "";
+
+    if (!chat.messages.length) {
+        showWelcome();
+    } else {
+        chat.messages.forEach(message => {
+            addMessage(message.content, message.role);
+        });
+    }
+
+    showHistory();
+}
+
+
+function showHistory() {
+
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+
+    conversations.forEach(chat => {
+
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        if (chat.id === currentChatId) {
+            item.classList.add("active");
         }
-    </script>
+
+        item.textContent = chat.title;
+
+        item.title = chat.title;
+
+        item.onclick = () => renderChat(chat);
+
+        history.appendChild(item);
+
+    });
+
+}
+
+
+function saveConversations() {
+
+    localStorage.setItem(
+        "novaConversations",
+        JSON.stringify(conversations)
+    );
+
+}
+
+
+function loadConversations() {
+
+    try {
+
+        conversations = JSON.parse(
+            localStorage.getItem("novaConversations") || "[]"
+        );
+
+        if (!Array.isArray(conversations)) {
+            conversations = [];
+        }
+
+    } catch {
+        conversations = [];
+    }
+
+    conversations.forEach(chat => {
+        if (!chat.id) chat.id = makeId();
+        if (!Array.isArray(chat.messages)) chat.messages = [];
+        if (!chat.title) chat.title = "New Chat";
+    });
+
+    if (conversations.length) {
+        renderChat(conversations[0]);
+    } else {
+        createNewChat();
+    }
+
+}
+
+
+function toggleTheme() {
+
+    document.body.classList.toggle("dark");
+
+    localStorage.setItem(
+        "novaTheme",
+        document.body.classList.contains("dark")
+            ? "dark"
+            : "light"
+    );
+
+}
+
+
+function loadTheme() {
+
+    if (localStorage.getItem("novaTheme") === "dark") {
+        document.body.classList.add("dark");
+    }
+
+}
+
+
+function handleEnter(event) {
+
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+
+}
+
+
+async function sendMessage() {
+
+    if (isSending) return;
+
+    const input = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    if (!currentChatId || !getCurrentChat()) {
+        createNewChat();
+    }
+
+    const chat = getCurrentChat();
+
+    isSending = true;
+    sendBtn.disabled = true;
+
+    input.value = "";
+    input.style.height = "auto";
+
+    // Save the current user's message in this chat only.
+    chat.messages.push({
+        role: "user",
+        content: message
+    });
+
+    if (chat.title === "New Chat") {
+        chat.title = message.substring(0, 35);
+    }
+
+    addMessage(message, "user");
+
+    const loadingElement = addMessage("Thinking...", "assistant");
+
+    showHistory();
+    saveConversations();
+
+    try {
+
+        // Send only this conversation's previous messages.
+        const contextMessages = chat.messages.slice(0, -1);
+
+        const response = await fetch("/chat", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message: message,
+                messages: contextMessages
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.answer || "Server error: " + response.status
+            );
+        }
+
+        const answer = data.answer || "No answer received.";
+
+        loadingElement.textContent = answer;
+
+        chat.messages.push({
+            role: "assistant",
+            content: answer
+        });
+
+        saveConversations();
+        showHistory();
+
+    } catch (error) {
+
+        loadingElement.textContent = "Error: " + error.message;
+
+    } finally {
+
+        isSending = false;
+        sendBtn.disabled = false;
+        input.focus();
+
+    }
+
+}
+
+
+loadTheme();
+loadConversations();
+
+</script>
+
 </body>
 </html>
